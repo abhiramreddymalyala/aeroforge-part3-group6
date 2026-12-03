@@ -1,0 +1,85 @@
+{
+  "Comment": "AeroForge nightly Plant-to-P&L pipeline. Replace <ACCOUNT_ID>, <REGION> and the names if yours differ. Execution role: LabRole. Schedule with EventBridge Scheduler: cron(30 6 * * ? *).",
+  "StartAt": "IngestExternalAPIs",
+  "States": {
+    "IngestExternalAPIs": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:aeroforge-ingest-external-api", "Payload.$": "$" },
+      "ResultPath": "$.ingest",
+      "Retry": [ { "ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 30, "MaxAttempts": 2, "BackoffRate": 2.0 } ],
+      "Catch": [ { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure" } ],
+      "Next": "RawToCurated"
+    },
+    "RawToCurated": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": { "JobName": "aeroforge-raw-to-curated" },
+      "ResultPath": "$.glue1",
+      "Catch": [ { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure" } ],
+      "Next": "CuratedToGold"
+    },
+    "CuratedToGold": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": { "JobName": "aeroforge-curated-to-gold" },
+      "ResultPath": "$.glue2",
+      "Catch": [ { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure" } ],
+      "Next": "LoadAndCatalog"
+    },
+    "LoadAndCatalog": {
+      "Type": "Parallel",
+      "Comment": "Refresh the Glue Data Catalog and the Redshift warehouse at the same time",
+      "Branches": [
+        {
+          "StartAt": "StartGoldCrawler",
+          "States": {
+            "StartGoldCrawler": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::aws-sdk:glue:startCrawler",
+              "Parameters": { "Name": "aeroforge-gold-crawler" },
+              "Catch": [ { "ErrorEquals": ["Glue.CrawlerRunningException"], "Next": "CrawlerAlreadyRunning" } ],
+              "End": true
+            },
+            "CrawlerAlreadyRunning": { "Type": "Pass", "End": true }
+          }
+        },
+        {
+          "StartAt": "LoadRedshift",
+          "States": {
+            "LoadRedshift": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": { "FunctionName": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:aeroforge-redshift-loader", "Payload": {} },
+              "Retry": [ { "ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 60, "MaxAttempts": 1 } ],
+              "End": true
+            }
+          }
+        }
+      ],
+      "ResultPath": "$.load",
+      "Catch": [ { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure" } ],
+      "Next": "GenerateDailyBrief"
+    },
+    "GenerateDailyBrief": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:aeroforge-plant-insights", "Payload": {} },
+      "ResultPath": "$.brief",
+      "Catch": [ { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure" } ],
+      "Next": "Success"
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:<REGION>:<ACCOUNT_ID>:aeroforge-alerts",
+        "Subject": "AeroForge pipeline FAILED",
+        "Message.$": "States.Format('Pipeline failed. Execution: {}. Error: {}', $$.Execution.Id, States.JsonToString($.error))"
+      },
+      "Next": "Failed"
+    },
+    "Failed": { "Type": "Fail", "Error": "PipelineFailed" },
+    "Success": { "Type": "Succeed" }
+  }
+}

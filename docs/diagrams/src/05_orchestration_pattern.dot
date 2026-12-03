@@ -1,0 +1,14 @@
+digraph G { rankdir=LR; nodesep=0.4; ranksep=0.5; labelloc=t; label="Pattern 5: orchestrated pipeline with parallel branch, retry and failure path (generic)";
+  graph [fontname="Helvetica", fontsize=12, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#EEF3F8", color="#2E75B6", penwidth=1.3, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#595959", arrowsize=0.8];
+ s [label="Start\n(schedule or event)", shape=ellipse, fillcolor="#FFFFFF", color="#999999"];
+ t1 [label="Step 1\nIngest"]; t2 [label="Step 2\nClean"]; t3 [label="Step 3\nModel"];
+ p [label="Parallel", shape=diamond, fillcolor="#FFF4E5", color="#C55A11"];
+ b1 [label="Branch A\nupdate catalog"]; b2 [label="Branch B\nload warehouse"]; j [label="Join", shape=diamond, fillcolor="#FFF4E5", color="#C55A11"];
+ t4 [label="Step 4\nQuality gate\n(row counts, nulls)"]; ok [label="Success\nnotify + log", shape=ellipse, fillcolor="#E2F3EA", color="#1D7A4F"];
+ fail [label="Catch\nfailure handler", shape=ellipse, fillcolor="#FBE7E4", color="#B03A2E"]; alert [label="Alert owner", shape=ellipse, fillcolor="#FBE7E4", color="#B03A2E"];
+ s->t1->t2->t3->p; p->b1; p->b2; b1->j; b2->j; j->t4; t4->ok [label="pass"]; t4->fail [label="fail", color="#B03A2E"];
+ t2->t2 [label="retry x3\nbackoff", color="#C55A11", fontcolor="#C55A11"];
+ t1->fail [style=dashed, color="#B03A2E", label="error"]; t3->fail [style=dashed, color="#B03A2E"]; fail->alert;
+}

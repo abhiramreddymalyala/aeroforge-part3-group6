@@ -1,0 +1,16 @@
+digraph G { rankdir=LR; nodesep=0.45; ranksep=0.9; labelloc=t; label="Pattern 6: ontology as a graph of business concepts (example: bike-share; not the AeroForge model)";
+  graph [fontname="Helvetica", fontsize=12, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#EEF3F8", color="#2E75B6", penwidth=1.3, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#595959", arrowsize=0.8];
+ node [shape=box];
+ Station [label="Station\n(capacity, status)\nbound to: stations table"]; Bike [label="Bike\n(model, battery_health)\nbound to: bikes table + telemetry"];
+ Trip [label="Trip\n(duration, fare)\nbound to: trips table"]; Rider [label="Rider\n(membership)\nbound to: CRM"];
+ Ticket [label="Maintenance ticket\n(severity, cost)\nbound to: work-order system", fillcolor="#FDF3EC", color="#C55A11"];
+ Rule [shape=hexagon, label="RULE\nbattery_health < 40%\nand trips_last_7d > 50", fillcolor="#FFF4E5", color="#C55A11"];
+ Act [shape=component, label="ACTION\nopen maintenance ticket\n(human approves)", fillcolor="#E2F3EA", color="#1D7A4F"];
+ Trip->Bike [label="uses"]; Trip->Rider [label="taken by"]; Trip->Station [label="starts at"]; Trip->Station [label="ends at"];
+ Ticket->Bike [label="repairs"]; Bike->Station [label="docked at", style=dashed];
+ Bike->Rule [style=dotted, label="evaluated on"]; Rule->Act [label="triggers"]; Act->Ticket [label="creates"];
+ q [shape=note, fillcolor="#FFFBE6", color="#BF9000", label="Multi-hop question the graph can answer:\n\"Which stations lose the most trips because\ntheir bikes are waiting on repair?\"\nStation <- Bike <- Ticket, Station <- Trip"];
+ Station->q [style=invis];
+}

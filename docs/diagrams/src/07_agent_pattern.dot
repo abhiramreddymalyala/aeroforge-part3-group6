@@ -1,0 +1,15 @@
+digraph G { rankdir=LR; nodesep=0.4; ranksep=0.6; labelloc=t; label="Pattern 7: supervisor agent with specialist agents, tools, guardrails and human approval (generic support assistant)";
+  graph [fontname="Helvetica", fontsize=12, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#EEF3F8", color="#2E75B6", penwidth=1.3, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#595959", arrowsize=0.8];
+ u [label="User\n(natural language)", shape=ellipse, fillcolor="#FFFFFF", color="#999999"];
+ g1 [label="Input guardrail\nPII + policy check", fillcolor="#FBE7E4", color="#B03A2E"];
+ sup [label="Supervisor agent\nplans, routes, summarizes", fillcolor="#DCE6F2"];
+ a1 [label="Knowledge agent\nanswers from documents"]; a2 [label="Data agent\nanswers from tables"]; a3 [label="Action agent\nproposes changes"];
+ k [label="Document index\n(RAG)", shape=cylinder, fillcolor="#F8F1D8", color="#A5830D"]; d [label="Warehouse /\nsemantic layer", shape=cylinder, fillcolor="#F8F1D8", color="#A5830D"]; t [label="Business system API\n(tool)", shape=component, fillcolor="#E2F3EA", color="#1D7A4F"];
+ h [label="Human approval\nbefore any write", shape=octagon, fillcolor="#FFF4E5", color="#C55A11"];
+ g2 [label="Output guardrail\ngrounded? cited?", fillcolor="#FBE7E4", color="#B03A2E"];
+ log [label="Trace + evaluation log\n(who asked, what was used)", shape=note, fillcolor="#FFFBE6", color="#BF9000"];
+ u->g1->sup; sup->a1; sup->a2; sup->a3; a1->k; a2->d; a3->h; h->t [label="approved"]; a1->g2 [style=dashed]; a2->g2 [style=dashed]; t->g2 [style=dashed]; g2->u [label="answer + citations", constraint=false];
+ sup->log [style=dotted]; g2->log [style=dotted];
+}

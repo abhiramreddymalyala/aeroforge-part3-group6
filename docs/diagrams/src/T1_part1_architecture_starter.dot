@@ -1,0 +1,13 @@
+digraph G { rankdir=LR; nodesep=0.3; ranksep=0.5; labelloc=t; label="STARTER for Part 1: replace every [?] with a service and a number. Add arrows, then write the numbered walkthrough.";
+  graph [fontname="Helvetica", fontsize=12, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#EEF3F8", color="#2E75B6", penwidth=1.3, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#595959", arrowsize=0.8];
+ node [fillcolor="#FFFFFF", style="rounded,dashed,filled", color="#7F7F7F"];
+ subgraph cluster_a { label="Sources"; style="rounded"; color="#2E75B6"; s1 [label="[?]"]; s2 [label="[?]"]; s3 [label="[?]"]; s4 [label="[?]"]; }
+ subgraph cluster_b { label="Ingest"; style="rounded"; color="#2E75B6"; i1 [label="[?] batch"]; i2 [label="[?] API"]; i3 [label="[?] stream"]; }
+ subgraph cluster_c { label="Lake (zones)"; style="rounded"; color="#2E75B6"; z1 [label="[?] raw"]; z2 [label="[?] curated"]; z3 [label="[?] gold"]; }
+ subgraph cluster_d { label="Process + serve"; style="rounded"; color="#2E75B6"; p1 [label="[?] transform"]; p2 [label="[?] warehouse"]; p3 [label="[?] ML"]; p4 [label="[?] SQL on lake"]; }
+ subgraph cluster_e { label="Insight"; style="rounded"; color="#2E75B6"; o1 [label="[?] dashboards"]; o2 [label="[?] agents"]; o3 [label="[?] alerts"]; }
+ xc [shape=box, style="dashed", label="Cross-cutting\n[?] orchestration\n[?] identity + keys\n[?] catalog + governance\n[?] monitoring\n[?] cost tags"];
+ s1->i1 [style=invis]; i1->z1 [style=invis]; z1->p1 [style=invis]; p1->o1 [style=invis]; o1->xc [style=invis];
+}

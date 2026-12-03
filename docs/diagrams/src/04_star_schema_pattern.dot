@@ -1,0 +1,15 @@
+digraph G { rankdir=LR; nodesep=0.5; ranksep=0.8; labelloc=t; label="Pattern 4: star schema ERD (example: bike rentals; grain = one rental)";
+  graph [fontname="Helvetica", fontsize=12, pad=0.3, bgcolor="white"];
+  edge [fontname="Helvetica", fontsize=10, color="#595959", arrowhead=crow, arrowtail=none, dir=both, arrowtail=tee];
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+ fact [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#F8F1D8"><tr><td bgcolor="#A5830D"><font color="white"><b>fact_rental</b>  (grain: one rental)</font></td></tr>
+   <tr><td align="left">rental_id  (PK)</td></tr><tr><td align="left">date_key  (FK)</td></tr><tr><td align="left">start_station_key  (FK)</td></tr><tr><td align="left">end_station_key  (FK)</td></tr><tr><td align="left">bike_key  (FK)</td></tr><tr><td align="left">rider_key  (FK)</td></tr>
+   <tr><td align="left"><i>measures:</i> duration_min, distance_km, fare_usd</td></tr></table>>];
+ dd [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#EEF3F8"><tr><td bgcolor="#2E75B6"><font color="white"><b>dim_date</b></font></td></tr><tr><td align="left">date_key (PK)</td></tr><tr><td align="left">date, week, month, quarter, holiday_flag</td></tr></table>>];
+ ds [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#EEF3F8"><tr><td bgcolor="#2E75B6"><font color="white"><b>dim_station</b>  (role-playing: start / end)</font></td></tr><tr><td align="left">station_key (PK)</td></tr><tr><td align="left">station_name, neighborhood, capacity</td></tr></table>>];
+ db [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#EEF3F8"><tr><td bgcolor="#2E75B6"><font color="white"><b>dim_bike</b></font></td></tr><tr><td align="left">bike_key (PK)</td></tr><tr><td align="left">bike_id, model, purchase_date</td></tr></table>>];
+ dr [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#EEF3F8"><tr><td bgcolor="#2E75B6"><font color="white"><b>dim_rider</b></font></td></tr><tr><td align="left">rider_key (PK)</td></tr><tr><td align="left">membership_type, signup_month</td></tr></table>>];
+ dd->fact; ds->fact [label="x2"]; db->fact; dr->fact;
+ note [shape=note, fontsize=10, style=filled, fillcolor="#FFFBE6", color="#BF9000", label="Warehouse tuning ideas to discuss:\nsmall dimensions: replicate to every node\nlarge fact: distribute on a join key, sort on date"];
+ fact->note [style=invis];
+}

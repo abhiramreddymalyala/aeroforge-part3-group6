@@ -1,0 +1,21 @@
+digraph G { rankdir=LR; nodesep=0.35; ranksep=0.6; labelloc=t; label="Pattern 1: Medallion data lake (example company: PedalPoint bike-share)";
+  graph [fontname="Helvetica", fontsize=12, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#EEF3F8", color="#2E75B6", penwidth=1.3, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#595959", arrowsize=0.8];
+ subgraph cluster_src { label="1 Sources"; style="rounded,dashed"; color="#999999";
+   a [label="Trip events\n(app, JSON)"]; b [label="Station status\n(API)"]; c [label="Billing export\n(CSV, nightly)"]; }
+ subgraph cluster_in { label="2 Ingest"; style="rounded,dashed"; color="#999999";
+   i1 [label="Stream\n(events)", fillcolor="#FFF4E5", color="#C55A11"]; i2 [label="Scheduled function\n(API pull)", fillcolor="#FFF4E5", color="#C55A11"]; i3 [label="File upload\n(batch)", fillcolor="#FFF4E5", color="#C55A11"]; }
+ subgraph cluster_lake { label="3 Object storage, one bucket per zone"; style="rounded"; color="#2E75B6";
+   raw [label="RAW / bronze\nas received, never edited\npartition: source/date", fillcolor="#F6EBE0", color="#A8662C"];
+   cur [label="CURATED / silver\nde-duplicated, typed\nParquet, partitioned", fillcolor="#E9EDF2", color="#5F6F80"];
+   gold [label="GOLD\nmodeled for questions\nfacts, dims, features", fillcolor="#F8F1D8", color="#A5830D"]; }
+ etl1 [label="Transform job 1\nclean + standardize", shape=ellipse, fillcolor="#E2F3EA", color="#1D7A4F"];
+ etl2 [label="Transform job 2\nmodel + aggregate", shape=ellipse, fillcolor="#E2F3EA", color="#1D7A4F"];
+ cat [label="Data catalog\n(schemas, partitions)", shape=cylinder, fillcolor="#EEF3F8"];
+ q [label="SQL on the lake\n(ad hoc)"]; wh [label="Data warehouse\n(dashboards)"]; ml [label="ML notebook"];
+ a->i1; b->i2; c->i3; i1->raw; i2->raw; i3->raw;
+ raw->etl1->cur->etl2->gold;
+ raw->cat [style=dashed, label="crawl"]; cur->cat [style=dashed]; gold->cat [style=dashed];
+ cur->q; gold->wh; gold->ml;
+}

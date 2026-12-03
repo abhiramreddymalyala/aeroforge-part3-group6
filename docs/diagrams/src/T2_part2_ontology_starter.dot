@@ -1,0 +1,11 @@
+digraph G { rankdir=LR; nodesep=0.5; ranksep=0.9; labelloc=t; label="STARTER for Part 2: draw 12+ entities and 15+ relationships. Each entity needs a data binding. Add at least 5 rules and 3 actions.";
+  graph [fontname="Helvetica", fontsize=12, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#EEF3F8", color="#2E75B6", penwidth=1.3, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#595959", arrowsize=0.8];
+ node [fillcolor="#FFFFFF", style="rounded,dashed,filled", color="#7F7F7F"];
+ e1 [label="Entity 1\nproperties: ...\nbinding: [source table]"]; e2 [label="Entity 2\nproperties: ...\nbinding: [source table]"]; e3 [label="Entity 3\nproperties: ...\nbinding: [source table]"]; e4 [label="Entity 4 ..."];
+ r [shape=hexagon, label="RULE 1\ncondition on properties"]; a [shape=component, label="ACTION 1\nwho approves?"];
+ e1->e2 [label="relationship?"]; e2->e3 [label="relationship?"]; e3->e4 [label="relationship?"]; e1->r [style=dotted]; r->a;
+ q [shape=note, label="Multi-hop question 1:\n(write it, then trace the path across the entities)"];
+ e4->q [style=invis];
+}
